@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { loginAction } from "@/app/actions/auth";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function LoginPage() {
   const [state, action, pending] = useActionState(loginAction, undefined);
@@ -13,8 +14,10 @@ export default function LoginPage() {
         <h1 className="text-3xl font-black uppercase">Login</h1>
         <input name="email" type="email" placeholder="Email" required
           className="w-full border rounded-lg px-3 py-2" />
-        <input name="password" type="password" placeholder="Password" required
-          className="w-full border rounded-lg px-3 py-2" />
+        <PasswordInput name="password" placeholder="Password" required />
+        <div className="text-right">
+           <Link href="/forgot-password" className="text-xs text-red-600 font-semibold">Forgot password?</Link>
+        </div>
         {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
         <button disabled={pending}
           className="w-full bg-red-600 text-white font-bold rounded-full py-2 disabled:opacity-60">

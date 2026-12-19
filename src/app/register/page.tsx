@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { registerAction } from "@/app/actions/auth";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function RegisterPage() {
   const [state, action, pending] = useActionState(registerAction, undefined);
@@ -14,7 +15,7 @@ export default function RegisterPage() {
         <input name="name" placeholder="Your name" required className="w-full border rounded-lg px-3 py-2" />
         <input name="companyName" placeholder="Company / Brand name" required className="w-full border rounded-lg px-3 py-2" />
         <input name="email" type="email" placeholder="Email" required className="w-full border rounded-lg px-3 py-2" />
-        <input name="password" type="password" placeholder="Password" required className="w-full border rounded-lg px-3 py-2" />
+        <PasswordInput name="password" placeholder="Password" required minLength={6} />
         {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
         {state?.success && <p className="text-sm text-green-600">{state.success}</p>}
         <button disabled={pending}

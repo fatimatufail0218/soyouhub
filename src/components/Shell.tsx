@@ -1,7 +1,6 @@
 import { signOut } from "@/auth";
 import NavLink from "./NavLink";
-
-type LinkItem = { href: string; label: string; exact?: boolean; soon?: boolean };
+import MobileNav, { type LinkItem } from "./MobileNav";
 
 export default function Shell({
   links, userName, roleLabel, children,
@@ -25,11 +24,14 @@ export default function Shell({
         </nav>
       </aside>
 
-      <div className="flex flex-1 flex-col">
-        <header className="flex items-center justify-between border-b bg-white px-6 py-3">
-          <div>
-            <p className="text-sm font-bold">{userName}</p>
-            <p className="text-xs uppercase text-gray-500">{roleLabel}</p>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between border-b bg-white px-4 py-3 md:px-6">
+          <div className="flex items-center gap-2">
+            <MobileNav links={links} />
+            <div>
+              <p className="text-sm font-bold">{userName}</p>
+              <p className="text-xs uppercase text-gray-500">{roleLabel}</p>
+            </div>
           </div>
           <form
             action={async () => {
@@ -42,7 +44,7 @@ export default function Shell({
             </button>
           </form>
         </header>
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-4 md:p-6">{children}</main>
       </div>
     </div>
   );

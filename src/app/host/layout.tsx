@@ -10,6 +10,7 @@ export default async function HostLayout({ children }: { children: React.ReactNo
       links={[
         { href: "/host", label: "My Sessions", exact: true },
         { href: "/host/shops", label: "My Shops" },
+        { href: "/host/settings", label: "Settings" },
       ]}
     >
       {children}

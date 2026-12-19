@@ -14,6 +14,7 @@ export default async function ClientLayout({ children }: { children: React.React
         { href: "#", label: "Analytics", soon: true },
         { href: "#", label: "Reports", soon: true },
         { href: "#", label: "Statements", soon: true },
+        { href: "/client/settings", label: "Settings" },
       ]}
     >
       {children}

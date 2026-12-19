@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { requireStaff, log } from "@/lib/guard";
+import { redirect } from "next/navigation";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
@@ -140,4 +141,79 @@ export async function deleteSession(id: string) {
   const session = await prisma.liveSession.delete({ where: { id } });
   await log(uid, "SESSION_DELETED", session.title);
   revalidatePath("/admin/sessions");
+}
+
+export async function updateClient(id: string, f: FormData) {
+  const uid = await requireStaff();
+  const companyName = s(f, "companyName");
+  if (!companyName) return;
+  const share = Math.min(100, Math.max(0, Number(s(f, "revenueShare")) || 0));
+
+  const client = await prisma.client.update({
+    where: { id },
+    data: { companyName, phone: s(f, "phone") || null, revenueShare: share },
+  });
+  const name = s(f, "name");
+  if (name) await prisma.user.update({ where: { id: client.userId }, data: { name } });
+
+  await log(uid, "CLIENT_UPDATED", `${companyName} (share ${share}%)`);
+  revalidatePath("/admin/clients");
+  redirect("/admin/clients");
+}
+
+export async function updateShop(id: string, f: FormData) {
+  const uid = await requireStaff();
+  const name = s(f, "name");
+  const clientId = s(f, "clientId");
+  if (!name || !clientId) return;
+  await prisma.shop.update({
+    where: { id },
+    data: { name, clientId, platform: s(f, "platform") as any },
+  });
+  await log(uid, "SHOP_UPDATED", name);
+  revalidatePath("/admin/shops");
+  redirect("/admin/shops");
+}
+
+export async function updateHost(id: string, f: FormData) {
+  const uid = await requireStaff();
+  const name = s(f, "name");
+  if (!name) return;
+  const host = await prisma.host.update({
+    where: { id },
+    data: { name, phone: s(f, "phone") || null, rate: Number(s(f, "rate")) || 0 },
+  });
+  if (host.userId) await prisma.user.update({ where: { id: host.userId }, data: { name } });
+  await log(uid, "HOST_UPDATED", name);
+  revalidatePath("/admin/hosts");
+  redirect("/admin/hosts");
+}
+
+export async function updateProduct(id: string, f: FormData) {
+  const uid = await requireStaff();
+  const name = s(f, "name");
+  const shopId = s(f, "shopId");
+  if (!name || !shopId) return;
+  await prisma.product.update({
+    where: { id },
+    data: { name, shopId, sku: s(f, "sku") || null, price: Number(s(f, "price")) || 0 },
+  });
+  await log(uid, "PRODUCT_UPDATED", name);
+  revalidatePath("/admin/products");
+  redirect("/admin/products");
+}
+
+export async function updateSession(id: string, f: FormData) {
+  const uid = await requireStaff();
+  const title = s(f, "title");
+  const when = s(f, "scheduledAt");
+  const shopId = s(f, "shopId");
+  if (!title || !when || !shopId) return;
+  await prisma.liveSession.update({
+    where: { id },
+    data: { title, shopId, hostId: s(f, "hostId") || null, scheduledAt: new Date(when) },
+  });
+  await log(uid, "SESSION_UPDATED", title);
+  revalidatePath("/admin/sessions");
+  redirect("/admin/sessions");
 }

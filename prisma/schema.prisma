@@ -30,6 +30,7 @@ model User {
   createdAt    DateTime @default(now())
   client       Client?
   host         Host?
+  resets       PasswordReset[]
 }
 
 model Client {
@@ -114,5 +115,14 @@ model AuditLog {
   userId    String
   action    String
   details   String?
+  createdAt DateTime @default(now())
+}
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
   createdAt DateTime @default(now())
 }

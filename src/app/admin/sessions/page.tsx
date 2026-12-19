@@ -1,5 +1,9 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { createSession, setSessionStatus, deleteSession } from "@/app/actions/ops";
+import Toolbar from "@/components/Toolbar";
+import Pagination from "@/components/Pagination";
+import { PAGE_SIZE, parsePage } from "@/lib/paginate";
 
 const inp = "border rounded-lg px-3 py-2 text-sm";
 const badge: Record<string, string> = {
@@ -8,10 +12,39 @@ const badge: Record<string, string> = {
   COMPLETED: "bg-green-100 text-green-700",
   CANCELLED: "bg-gray-200 text-gray-600",
 };
+const STATUSES = ["SCHEDULED", "LIVE", "COMPLETED", "CANCELLED"];
 
-export default async function SessionsPage() {
-  const [sessions, shops, hosts] = await Promise.all([
-    prisma.liveSession.findMany({ include: { shop: true, host: true }, orderBy: { scheduledAt: "desc" } }),
+export default async function SessionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; page?: string }>;
+}) {
+  const sp = await searchParams;
+  const q = sp.q?.trim() || undefined;
+  const status = STATUSES.includes(sp.status ?? "") ? sp.status : undefined;
+  const page = parsePage(sp.page);
+
+  const where: any = { AND: [] };
+  if (q) {
+    where.AND.push({
+      OR: [
+        { title: { contains: q, mode: "insensitive" } },
+        { shop: { name: { contains: q, mode: "insensitive" } } },
+        { host: { name: { contains: q, mode: "insensitive" } } },
+      ],
+    });
+  }
+  if (status) where.AND.push({ status });
+
+  const [sessions, total, shops, hosts] = await Promise.all([
+    prisma.liveSession.findMany({
+      where,
+      include: { shop: true, host: true },
+      orderBy: { scheduledAt: "desc" },
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+    }),
+    prisma.liveSession.count({ where }),
     prisma.shop.findMany({ orderBy: { name: "asc" } }),
     prisma.host.findMany({ orderBy: { name: "asc" } }),
   ]);
@@ -34,14 +67,29 @@ export default async function SessionsPage() {
         <button className="rounded-full bg-red-600 px-5 py-2 text-sm font-bold text-white">Schedule</button>
       </form>
 
+      <Toolbar q={q} placeholder="Search title, shop or host" clearHref="/admin/sessions">
+        <select name="status" defaultValue={status ?? ""} className={inp}>
+          <option value="">All statuses</option>
+          {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+      </Toolbar>
+
       <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
         <table className="w-full text-left text-sm">
           <thead className="border-b text-xs uppercase text-gray-500">
-            <tr><th className="p-4">Title</th><th className="p-4">Shop</th><th className="p-4">Host</th>
-              <th className="p-4">When</th><th className="p-4">Status</th><th className="p-4">Actions</th></tr>
+            <tr>
+              <th className="p-4">Title</th>
+              <th className="p-4">Shop</th>
+              <th className="p-4">Host</th>
+              <th className="p-4">When</th>
+              <th className="p-4">Status</th>
+              <th className="p-4">Actions</th>
+            </tr>
           </thead>
           <tbody>
-            {sessions.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-gray-400">No sessions yet</td></tr>}
+            {sessions.length === 0 && (
+              <tr><td colSpan={6} className="p-6 text-center text-gray-400">No sessions found</td></tr>
+            )}
             {sessions.map((x) => (
               <tr key={x.id} className="border-b last:border-0">
                 <td className="p-4 font-semibold">{x.title}</td>
@@ -51,7 +99,8 @@ export default async function SessionsPage() {
                 <td className="p-4">
                   <span className={`rounded-full px-3 py-1 text-xs font-bold ${badge[x.status]}`}>{x.status}</span>
                 </td>
-                <td className="space-x-2 p-4 text-xs font-bold">
+                <td className="space-x-3 p-4 text-xs font-bold">
+                  <Link href={`/admin/sessions/${x.id}/edit`} className="text-blue-600">Edit</Link>
                   {x.status === "SCHEDULED" && (
                     <form action={setSessionStatus.bind(null, x.id, "LIVE")} className="inline">
                       <button className="text-red-600">Go Live</button>
@@ -76,6 +125,8 @@ export default async function SessionsPage() {
           </tbody>
         </table>
       </div>
+
+      <Pagination page={page} total={total} path="/admin/sessions" params={{ q, status }} />
     </div>
   );
 }
