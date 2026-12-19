@@ -9,14 +9,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       userName={session?.user?.name ?? ""}
       roleLabel={role === "SUPER_ADMIN" ? "Super Admin" : "Staff"}
       links={[
-        { href: "/admin", label: "Overview", exact: true },
-        { href: "/admin/clients", label: "Clients" },
-        { href: "#", label: "Shops", soon: true },
-        { href: "#", label: "Hosts", soon: true },
-        { href: "#", label: "Live Sessions", soon: true },
-        { href: "#", label: "Analytics", soon: true },
-        { href: "#", label: "Revenue Share", soon: true },
-      ]}
+  { href: "/admin", label: "Overview", exact: true },
+  { href: "/admin/clients", label: "Clients" },
+  { href: "/admin/shops", label: "Shops" },
+  { href: "/admin/hosts", label: "Hosts" },
+  { href: "/admin/products", label: "Products" },
+  { href: "/admin/sessions", label: "Live Sessions" },
+  { href: "/admin/audit", label: "Audit Log" },
+  { href: "#", label: "Analytics", soon: true },
+  { href: "#", label: "Revenue Share", soon: true },
+]}
     >
       {children}
     </Shell>

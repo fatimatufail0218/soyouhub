@@ -20,21 +20,27 @@ export const authConfig = {
       return session;
     },
     authorized({ auth, request }) {
-      const path = request.nextUrl.pathname;
-      const role = (auth?.user as any)?.role;
-      const loggedIn = !!auth?.user;
+  const path = request.nextUrl.pathname;
+  const role = (auth?.user as any)?.role;
+  const loggedIn = !!auth?.user;
 
-      const isProtected = path.startsWith("/admin") || path.startsWith("/client");
-      if (!isProtected) return true;
-      if (!loggedIn) return false;
+  const isProtected =
+    path.startsWith("/admin") || path.startsWith("/client") || path.startsWith("/host");
+  if (!isProtected) return true;
+  if (!loggedIn) return false;
 
-      if (path.startsWith("/admin") && !["SUPER_ADMIN", "STAFF"].includes(role)) {
-        return Response.redirect(new URL("/client", request.nextUrl));
-      }
-      if (path.startsWith("/client") && role !== "CLIENT") {
-        return Response.redirect(new URL("/admin", request.nextUrl));
-      }
-      return true;
-    },
+  const home = role === "CLIENT" ? "/client" : role === "HOST" ? "/host" : "/admin";
+
+  if (path.startsWith("/admin") && !["SUPER_ADMIN", "STAFF"].includes(role)) {
+    return Response.redirect(new URL(home, request.nextUrl));
+  }
+  if (path.startsWith("/client") && role !== "CLIENT") {
+    return Response.redirect(new URL(home, request.nextUrl));
+  }
+  if (path.startsWith("/host") && role !== "HOST") {
+    return Response.redirect(new URL(home, request.nextUrl));
+  }
+  return true;
+},
   },
 } satisfies NextAuthConfig;

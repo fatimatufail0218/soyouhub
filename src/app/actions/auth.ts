@@ -5,6 +5,7 @@ import { z } from "zod";
 import { AuthError } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { signIn } from "@/auth";
+import { sendEmail } from "@/lib/email";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Please enter your name"),
@@ -31,6 +32,13 @@ export async function registerAction(_prev: any, formData: FormData) {
       client: { create: { companyName } },
     },
   });
+
+
+  await sendEmail(
+  email,
+  "Welcome to SoYouHub",
+  `<p>Hi ${name},</p><p>Thanks for registering. Your account is waiting for admin approval. We will email you once it is approved.</p>`
+);
 
   return { success: "Registration successful. You can log in once an admin approves your account." };
 }

@@ -9,8 +9,8 @@ export default async function ClientLayout({ children }: { children: React.React
       roleLabel="Client"
       links={[
         { href: "/client", label: "Overview", exact: true },
-        { href: "#", label: "My Shops", soon: true },
-        { href: "#", label: "Live Sessions", soon: true },
+        { href: "/client/shops", label: "My Shops" },
+        { href: "/client/sessions", label: "Live Sessions" },
         { href: "#", label: "Analytics", soon: true },
         { href: "#", label: "Reports", soon: true },
         { href: "#", label: "Statements", soon: true },

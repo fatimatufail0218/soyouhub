@@ -29,6 +29,7 @@ model User {
   status       Status   @default(PENDING)
   createdAt    DateTime @default(now())
   client       Client?
+  host         Host?
 }
 
 model Client {
@@ -39,4 +40,79 @@ model Client {
   phone        String?
   revenueShare Float    @default(0)
   createdAt    DateTime @default(now())
+  shops        Shop[]
+}
+
+enum Platform {
+  TIKTOK
+  YOUTUBE
+}
+
+enum SessionStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+
+model Shop {
+  id        String        @id @default(cuid())
+  clientId  String
+  client    Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name      String
+  platform  Platform
+  createdAt DateTime      @default(now())
+  products  Product[]
+  sessions  LiveSession[]
+  hosts     ShopHost[]
+}
+
+model Host {
+  id        String        @id @default(cuid())
+  name      String
+  email     String        @unique
+  phone     String?
+  rate      Float         @default(0)
+  createdAt DateTime      @default(now())
+  shops     ShopHost[]
+  sessions  LiveSession[]
+  userId    String?  @unique
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model ShopHost {
+  shopId String
+  hostId String
+  shop   Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  host   Host   @relation(fields: [hostId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, hostId])
+}
+
+model Product {
+  id     String  @id @default(cuid())
+  shopId String
+  shop   Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name   String
+  sku    String?
+  price  Float
+}
+
+model LiveSession {
+  id          String        @id @default(cuid())
+  shopId      String
+  shop        Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  hostId      String?
+  host        Host?         @relation(fields: [hostId], references: [id], onDelete: SetNull)
+  title       String
+  scheduledAt DateTime
+  status      SessionStatus @default(SCHEDULED)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
 }
