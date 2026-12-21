@@ -94,5 +94,19 @@ export async function updateProfileAction(_prev: any, f: FormData) {
   await prisma.user.update({ where: { id }, data: { name } });
   await prisma.host.updateMany({ where: { userId: id }, data: { name } });
   revalidatePath("/", "layout");
-  return { success: "Profile updated. The new name shows in the top bar after your next login." };
+  return { success: "Profile updated." };
+}
+
+export async function updateAvatarAction(image: string | null) {
+  const session = await auth();
+  const id = (session?.user as any)?.id;
+  if (!id) return { error: "Not logged in" };
+
+  if (image && (!/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length > 400000)) {
+    return { error: "Invalid or too large image" };
+  }
+
+  await prisma.user.update({ where: { id }, data: { image } });
+  revalidatePath("/", "layout");
+  return { success: image ? "Photo updated." : "Photo removed." };
 }

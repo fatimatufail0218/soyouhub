@@ -6,20 +6,18 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const role = (session?.user as any)?.role;
   return (
     <Shell
-      userName={session?.user?.name ?? ""}
       roleLabel={role === "SUPER_ADMIN" ? "Super Admin" : "Staff"}
       links={[
-  { href: "/admin", label: "Overview", exact: true },
-  { href: "/admin/clients", label: "Clients" },
-  { href: "/admin/shops", label: "Shops" },
-  { href: "/admin/hosts", label: "Hosts" },
-  { href: "/admin/products", label: "Products" },
-  { href: "/admin/sessions", label: "Live Sessions" },
-  { href: "/admin/audit", label: "Audit Log" },
-  { href: "#", label: "Analytics", soon: true },
-  { href: "#", label: "Revenue Share", soon: true },
-  { href: "/admin/settings", label: "Settings" },
-]}
+        { href: "/admin", label: "Overview", exact: true, icon: "overview" },
+        { href: "/admin/clients", label: "Clients", icon: "clients" },
+        { href: "/admin/shops", label: "Shops", icon: "shops" },
+        { href: "/admin/hosts", label: "Hosts", icon: "hosts" },
+        { href: "/admin/products", label: "Products", icon: "products" },
+        { href: "/admin/sessions", label: "Live Sessions", icon: "sessions" },
+        { href: "/admin/audit", label: "Audit Log", icon: "audit" },
+        { href: "#", label: "Analytics", icon: "analytics", soon: true },
+        { href: "#", label: "Revenue Share", icon: "revenue", soon: true },
+      ]}
     >
       {children}
     </Shell>

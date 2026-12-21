@@ -1,19 +1,87 @@
 "use client";
 
-import { useActionState } from "react";
-import { changePasswordAction, updateProfileAction } from "@/app/actions/password";
+import { useActionState, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { changePasswordAction, updateProfileAction, updateAvatarAction } from "@/app/actions/password";
 import PasswordInput from "@/components/PasswordInput";
+import Avatar from "@/components/Avatar";
 
 const inp = "w-full rounded-lg border px-3 py-2 text-sm";
 const lbl = "block text-xs font-semibold uppercase text-gray-500 mb-1";
 
-export default function SettingsForms({ name, email }: { name: string; email: string }) {
+function resizeToDataUrl(file: File, size = 256): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2;
+      const sy = (img.height - side) / 2;
+      canvas.getContext("2d")!.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+export default function SettingsForms({
+  name, email, image,
+}: { name: string; email: string; image?: string | null }) {
+  const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [photoMsg, setPhotoMsg] = useState<{ ok?: string; err?: string }>({});
+  const [busy, setBusy] = useState(false);
   const [p, profileAction, pPending] = useActionState(updateProfileAction, undefined);
   const [c, pwAction, cPending] = useActionState(changePasswordAction, undefined);
 
+  async function save(dataUrl: string | null) {
+    setBusy(true);
+    const res: any = await updateAvatarAction(dataUrl);
+    setPhotoMsg({ ok: res.success, err: res.error });
+    setBusy(false);
+    router.refresh();
+  }
+
+  async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await save(await resizeToDataUrl(file));
+    } catch {
+      setPhotoMsg({ err: "Could not read this image" });
+    }
+    e.target.value = "";
+  }
+
   return (
     <div className="max-w-lg space-y-6">
-      <h1 className="text-2xl font-black uppercase">Settings</h1>
+      <h1 className="text-2xl font-black uppercase">Account settings</h1>
+
+      <div className="flex items-center gap-5 rounded-2xl bg-white p-6 shadow-sm">
+        <Avatar name={name} image={image} size={72} />
+        <div className="space-y-2">
+          <div className="flex gap-2">
+            <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}
+              className="rounded-full bg-black px-4 py-2 text-sm font-bold text-white disabled:opacity-60">
+              {busy ? "Saving..." : "Change photo"}
+            </button>
+            {image && (
+              <button type="button" disabled={busy} onClick={() => save(null)}
+                className="rounded-full border px-4 py-2 text-sm font-bold">
+                Remove
+              </button>
+            )}
+          </div>
+          <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={onPick} />
+          {photoMsg.err && <p className="text-sm text-red-600">{photoMsg.err}</p>}
+          {photoMsg.ok && <p className="text-sm text-green-600">{photoMsg.ok}</p>}
+        </div>
+      </div>
 
       <form action={profileAction} className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
         <h2 className="font-bold">Profile</h2>

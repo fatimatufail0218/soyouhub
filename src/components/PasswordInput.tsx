@@ -2,17 +2,18 @@
 
 import { useState } from "react";
 
-type Props = React.InputHTMLAttributes<HTMLInputElement>;
+type Props = React.InputHTMLAttributes<HTMLInputElement> & { unstyled?: boolean };
 
-export default function PasswordInput({ className = "", ...rest }: Props) {
+export default function PasswordInput({ className = "", unstyled, ...rest }: Props) {
   const [show, setShow] = useState(false);
+  const base = unstyled ? "" : "rounded-lg border px-3 py-2";
 
   return (
     <div className="relative">
       <input
         {...rest}
         type={show ? "text" : "password"}
-        className={`w-full rounded-lg border px-3 py-2 pr-10 ${className}`}
+        className={`w-full pr-11 ${base} ${className}`}
       />
       <button
         type="button"
