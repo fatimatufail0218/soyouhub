@@ -5,7 +5,7 @@ function Tile({ n, className = "", children }: { n: number; className?: string; 
     <div
       className={`${tile} ${className}`}
       style={{
-        backgroundImage: `url('/collage-${n}.jpg'), linear-gradient(135deg,#7f1d1d,#000000)`,
+        backgroundImage: `url('/collage-${n}.webp'), linear-gradient(135deg,#7f1d1d,#000000)`,
       }}
     >
       {children}
@@ -28,20 +28,20 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
         {/* Collage */}
         <div className="relative mx-auto my-6 grid w-full max-w-xl grid-cols-2 gap-4">
           <div className="flex flex-col gap-4">
-            <Tile n={1} className="h-72">
+            <Tile n={1} className="h-82">
               <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-red-600 px-3 py-1 text-xs font-bold">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-white" /> LIVE
               </span>
             </Tile>
-            <Tile n={3} className="h-48" />
+            <Tile n={3} className="h-58" />
           </div>
           <div className="flex flex-col gap-4">
-            <Tile n={2} className="h-48">
+            <Tile n={2} className="h-58">
               <span className="absolute bottom-4 left-4 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-md">
                 12.4K watching
               </span>
             </Tile>
-            <Tile n={4} className="h-72">
+            <Tile n={4} className="h-82">
               <span className="absolute bottom-4 right-4 rounded-2xl bg-white/20 px-3 py-2 text-xs font-semibold backdrop-blur-md">
                 Sales today <b className="block text-lg">+$2,340</b>
               </span>
